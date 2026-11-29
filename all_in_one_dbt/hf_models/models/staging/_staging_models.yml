@@ -12,7 +12,6 @@ models:
         description: "Unique identifier of the Hugging Face model."
         tests:
           - not_null
-          - unique
 
       - name: author
         description: "User or organization that owns the model."
@@ -83,3 +82,9 @@ models:
         description: "Timestamp when the model was last modified."
         tests:
           - not_null
+
+      - name: dbt_scd_id
+        description: "Unique surrogate identifier for each SCD Type 2 model version."
+        tests:
+          - not_null
+          - unique

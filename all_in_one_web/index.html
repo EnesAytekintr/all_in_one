@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HF Pulse — Hugging Face Models Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#overview" class="brand">
+        <span class="brand-mark" aria-hidden="true">HF</span>
+        <span class="brand-text">
+          <strong>HF Pulse</strong>
+          <small>all_in_one analytics</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Ana menü">
+        <a href="#overview">Özet</a>
+        <a href="#models">Modeller</a>
+        <a href="#analytics">Analitik</a>
+        <a href="#authors">Yazarlar</a>
+        <a href="#tags">Etiketler</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="status-pill" title="Şu an all_in_one_web/data.js statik örneklemi kullanılıyor">
+          <span class="status-dot"></span>
+          Statik Önizleme
+        </span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Temayı değiştir" title="Açık / Koyu tema">
+          <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero & Summary KPIs -->
+    <section id="overview" class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Hugging Face Hub · ELT &amp; Analytics</span>
+        <h1>Açık Yapay Zeka Ekosisteminin Nabzı</h1>
+        <p>
+          PostgreSQL, dbt ve Dagster hattından akan Hugging Face model metrikleri.
+          Bu ilk statik sürüm gerçek veri setinden alınan örneklemle çalışır; sonraki adımda doğrudan FastAPI'ye bağlanacaktır.
+        </p>
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid">
+        <!-- JS ile doldurulur -->
+      </div>
+    </section>
+
+    <!-- Top Models Explorer -->
+    <section id="models" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Öne Çıkan Modeller</h2>
+          <p class="section-sub">İndirme ve beğeniye göre en popüler modeller · Detay için bir satıra tıkla</p>
+        </div>
+
+        <div class="controls">
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="model-search" type="search" placeholder="Model veya yazar ara..." autocomplete="off" />
+          </div>
+
+          <select id="pipeline-filter" aria-label="Görev filtresi">
+            <option value="">Tüm Görevler</option>
+          </select>
+
+          <select id="license-filter" aria-label="Lisans filtresi">
+            <option value="">Tüm Lisanslar</option>
+          </select>
+
+          <div class="segmented" role="group" aria-label="Sıralama">
+            <button type="button" class="seg-btn active" data-sort="downloads">İndirme</button>
+            <button type="button" class="seg-btn" data-sort="likes">Beğeni</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th>Model</th>
+                <th>Görev (Pipeline)</th>
+                <th>Kütüphane</th>
+                <th>Lisans</th>
+                <th class="num">İndirme</th>
+                <th class="num">Beğeni</th>
+              </tr>
+            </thead>
+            <tbody id="models-tbody">
+              <!-- JS ile doldurulur -->
+            </tbody>
+          </table>
+        </div>
+        <div id="models-empty" class="empty-state" hidden>
+          Seçilen filtrelere uyan model bulunamadı.
+        </div>
+      </div>
+    </section>
+
+    <!-- Pipelines & Licenses Analytics -->
+    <section id="analytics" class="section">
+      <div class="two-col">
+        <div class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2>Görev Dağılımı</h2>
+              <p class="section-sub">En çok indirilen <code>pipeline_tag</code> kategorileri</p>
+            </div>
+            <span class="endpoint-badge">GET /analytics/pipelines</span>
+          </div>
+          <div id="pipelines-list" class="bar-list">
+            <!-- JS ile doldurulur -->
+          </div>
+        </div>
+
+        <div class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2>Lisans &amp; Erişim Dağılımı</h2>
+              <p class="section-sub">Pazar payı ve gated (onaylı erişim) oranları</p>
+            </div>
+            <span class="endpoint-badge">GET /analytics/licenses</span>
+          </div>
+          <div id="licenses-list" class="bar-list">
+            <!-- JS ile doldurulur -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Author Leaderboard -->
+    <section id="authors" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Yazar Lider Tablosu</h2>
+          <p class="section-sub">Toplam indirme ve beğeniye göre en etkili organizasyonlar</p>
+        </div>
+
+        <div class="controls">
+          <span class="endpoint-badge">GET /authors/leaderboard</span>
+          <div class="segmented" role="group" aria-label="Yazar sıralama">
+            <button type="button" class="seg-btn active" data-author-sort="downloads">İndirme</button>
+            <button type="button" class="seg-btn" data-author-sort="likes">Beğeni</button>
+            <button type="button" class="seg-btn" data-author-sort="models">Model Sayısı</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="authors-grid" class="authors-grid">
+        <!-- JS ile doldurulur -->
+      </div>
+    </section>
+
+    <!-- Popular Tags -->
+    <section id="tags" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Popüler Anlamsal Etiketler</h2>
+          <p class="section-sub">Sistem ön-ekleri temizlenmiş en çok kullanılan <code>int_model_tags</code> etiketleri</p>
+        </div>
+        <span class="endpoint-badge">GET /analytics/tags</span>
+      </div>
+
+      <div id="tags-grid" class="tags-grid">
+        <!-- JS ile doldurulur -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="pipeline-flow">
+        <span>Hugging Face API</span>
+        <span class="arrow">→</span>
+        <span>Dagster</span>
+        <span class="arrow">→</span>
+        <span>PostgreSQL + dbt</span>
+        <span class="arrow">→</span>
+        <span>FastAPI</span>
+        <span class="arrow">→</span>
+        <strong>all_in_one_web</strong>
+      </div>
+      <p class="footer-note">Statik prototip v0.1 · Canlı API bağlantısı sonraki adımda eklenecek</p>
+    </div>
+  </footer>
+
+  <!-- Model Detail Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="model-drawer" class="drawer" aria-hidden="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <span class="eyebrow">Model Detayı</span>
+        <h3 id="drawer-title">—</h3>
+      </div>
+      <button id="drawer-close" class="icon-btn" type="button" aria-label="Kapat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="drawer-body" class="drawer-body">
+      <!-- JS ile doldurulur -->
+    </div>
+  </aside>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

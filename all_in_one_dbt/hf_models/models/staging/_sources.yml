@@ -3,5 +3,9 @@ sources:
     schema: raw
     description: "This source contains data related to Hugging Face models."
     tables:
-      - name: hf_models_raw 
+      - name: hf_models_raw
         identifier: models_raw
+        config:
+          meta:
+            dagster:
+              asset_key: ["hf_models", "hf_models_ingestion"]

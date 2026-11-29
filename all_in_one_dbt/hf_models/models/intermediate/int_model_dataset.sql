@@ -1,9 +1,9 @@
 WITH unnested AS (
-    SELECT
+    SELECT DISTINCT
         model_id,
         TRIM(BOTH '[]'' ' FROM UNNEST(STRING_TO_ARRAY(datasets, ','))) AS dataset
     FROM {{ ref('stg_models', version=1) }}
-    WHERE datasets IS NOT NULL AND datasets != ''
+    WHERE datasets IS NOT NULL AND datasets != '' AND dbt_valid_to IS NULL
 ),
 
 final AS (

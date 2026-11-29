@@ -12,6 +12,7 @@ models:
         description: "Surrogate key generated from the model identifier and dataset."
         tests:
           - not_null
+          - unique
 
       - name: model_id
         description: "Identifier of the Hugging Face model associated with the dataset."

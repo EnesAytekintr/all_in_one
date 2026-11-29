@@ -16,7 +16,7 @@ aggregated AS (
         SUM(downloads) AS total_downloads,
         SUM(likes) AS total_likes,
         ROUND(AVG(downloads), 2) AS avg_downloads_per_model,
-        COUNT(DISTINCT CASE WHEN gated_status != 'false' AND gated_status IS NOT NULL THEN model_id END) AS gated_models_count
+        COUNT(DISTINCT CASE WHEN LOWER(gated_status) != 'false' AND gated_status IS NOT NULL THEN model_id END) AS gated_models_count
     FROM fct_models
     GROUP BY license
 ),

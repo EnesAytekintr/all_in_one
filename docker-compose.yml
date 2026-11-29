@@ -43,6 +43,7 @@ services:
     volumes:
       - ./all_in_one_dbt:/app/all_in_one_dbt
       - ./all_in_one_data_extracting:/app/all_in_one_data_extracting
+      - ./all_in_one_orchestration:/app/all_in_one_orchestration
     networks:
       - hf_net
 

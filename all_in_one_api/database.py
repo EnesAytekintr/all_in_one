@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from collections.abc import AsyncGenerator
 import os
 
-load_dotenv()
+load_dotenv(override=True)
 
 DATABASE_URL = os.getenv("ASYNC_DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/hf_models_db")
 IS_DEBUG = os.getenv("IS_DEBUG", "False").lower() in ("true", "1", "t")

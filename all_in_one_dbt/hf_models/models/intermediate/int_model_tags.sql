@@ -1,9 +1,9 @@
 WITH unnested AS (
-    SELECT
+    SELECT DISTINCT
         model_id,
         TRIM(BOTH '[]'' ' FROM UNNEST(STRING_TO_ARRAY(tags, ','))) AS tag
     FROM {{ ref('stg_models', version=1) }}
-    WHERE tags IS NOT NULL AND tags != ''
+    WHERE tags IS NOT NULL AND tags != '' AND dbt_valid_to IS NULL
 ),
 
 final AS (
@@ -13,6 +13,7 @@ final AS (
         tag
     FROM unnested
     WHERE tag != ''
+      AND tag NOT LIKE '%:%'
 )
 
 SELECT * FROM final

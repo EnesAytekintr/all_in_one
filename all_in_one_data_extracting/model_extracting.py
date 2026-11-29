@@ -3,7 +3,7 @@ import logging, csv, os
 from dotenv import load_dotenv
 from tqdm import tqdm
 
-load_dotenv()
+load_dotenv(override=True)
 
 logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
 
@@ -34,6 +34,16 @@ TOKEN = os.getenv("TOKEN")
 
 api = HfApi(token=TOKEN)
 
+def _format_field(value) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, (list, tuple)):
+        cleaned = [str(item).strip() for item in value if item is not None and str(item).strip()]
+        return ",".join(cleaned) if cleaned else None
+    text = str(value).strip()
+    return text if text else None
+
+
 def model_to_record(limit: int | None):
     models_gen = api.list_models(expand=EXPAND, sort="downloads")
 
@@ -45,14 +55,11 @@ def model_to_record(limit: int | None):
 
         card = getattr(model, "card_data", None)
 
-        tags = model.tags or []
-        tags_str = ",".join(tags) if isinstance(tags, list) else str(tags)
-        
-        language = getattr(card, "language", None)
-        lang_str = ",".join(language) if isinstance(language, list) else language
-
-        datasets = getattr(card, "datasets", None)
-        data_str = ",".join(datasets) if isinstance(datasets, list) else datasets
+        tags_str = _format_field(model.tags) or ""
+        lang_str = _format_field(getattr(card, "language", None)) if card else None
+        data_str = _format_field(getattr(card, "datasets", None)) if card else None
+        license_str = _format_field(getattr(card, "license", None)) if card else None
+        base_model_str = _format_field(getattr(card, "base_model", None)) if card else None
 
         yield {
             "id": model.id,
@@ -68,8 +75,8 @@ def model_to_record(limit: int | None):
             "gated": getattr(model, "gated", "false"),
             "private": getattr(model, "private", False),
             
-            "license": getattr(card, "license", None) if card else None,
-            "base_model": getattr(card, "base_model", None) if card else None,
+            "license": license_str,
+            "base_model": base_model_str,
             "language": lang_str,
             "datasets": data_str,
             
