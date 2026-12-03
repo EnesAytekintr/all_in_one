@@ -8,18 +8,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 fct_path = BASE_DIR / "all_in_one_dbt/hf_models/models/marts/fact/_fct_models.yml"
 dim_path = BASE_DIR / "all_in_one_dbt/hf_models/models/marts/dimension/_dim_models.yml"
 mart_path = BASE_DIR / "all_in_one_dbt/hf_models/models/marts/mart/_mart_models.yml"
+int_path = BASE_DIR / "all_in_one_dbt/hf_models/models/intermediate/_int_models.yml"
 
 with open(fct_path, "r", encoding="utf-8") as f, \
      open(dim_path, "r", encoding="utf-8") as d, \
-     open(mart_path, "r", encoding="utf-8") as m:
+     open(mart_path, "r", encoding="utf-8") as m, \
+     open(int_path, "r", encoding="utf-8") as i:
 
     fct_data = yaml.safe_load(f)["models"]
     dim_data = yaml.safe_load(d)["models"]
     mart_data = yaml.safe_load(m)["models"]
+    int_data = yaml.safe_load(i)["models"]
 
     facts_by_name = {model["name"]: model for model in fct_data}
     dimensions_by_name = {model["name"]: model for model in dim_data}
     marts_by_name = {model["name"]: model for model in mart_data}
+    intermediates_by_name = {model["name"]: model for model in int_data}
 
     fct_model_version = facts_by_name.get("fct_model_metrics", {}).get("latest_version")
     dim_model_version = dimensions_by_name.get("dim_author", {}).get("latest_version")
@@ -28,6 +32,10 @@ with open(fct_path, "r", encoding="utf-8") as f, \
     license_distribution_version = marts_by_name.get("mart_license_distribution", {}).get("latest_version", "1")
     pipeline_overview_version = marts_by_name.get("mart_pipeline_overview", {}).get("latest_version", "1")
     author_leaderboard_version = marts_by_name.get("mart_author_leaderboard", {}).get("latest_version", "1")
+
+    model_tags_version = intermediates_by_name.get("int_model_tags", {}).get("latest_version", "1")
+    model_language_version = intermediates_by_name.get("int_model_language", {}).get("latest_version", "1")
+    model_dataset_version = intermediates_by_name.get("int_model_dataset", {}).get("latest_version", "1")
 
 class ModelMetrics(Base):
     __tablename__ = f"fct_model_metrics_v{fct_model_version}"
@@ -121,4 +129,31 @@ class TagPopularity(Base):
     avg_downloads_per_model = Column(Numeric, nullable=False)
     market_share_percentage = Column(Numeric, nullable=False)
     rank_by_downloads = Column(BigInteger, nullable=False, unique=True)
-    
+
+
+class ModelTag(Base):
+    __tablename__ = f"int_model_tags_v{model_tags_version}"
+    __table_args__ = {"schema": "dev"}
+
+    pk_model_tag_id = Column(String, primary_key=True)
+    model_id = Column(String, nullable=False)
+    tag = Column(String, nullable=False)
+
+
+class ModelLanguage(Base):
+    __tablename__ = f"int_model_language_v{model_language_version}"
+    __table_args__ = {"schema": "dev"}
+
+    pk_model_language_id = Column(String, primary_key=True)
+    model_id = Column(String, nullable=False)
+    language = Column(String, nullable=False)
+
+
+class ModelDataset(Base):
+    __tablename__ = f"int_model_dataset_v{model_dataset_version}"
+    __table_args__ = {"schema": "dev"}
+
+    pk_model_datasets_id = Column(String, primary_key=True)
+    model_id = Column(String, nullable=False)
+    dataset = Column(String, nullable=False)
+

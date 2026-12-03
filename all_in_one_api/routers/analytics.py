@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Query, Request
-from slowapi import Limiter
-from slowapi.util import get_remote_address
 from sqlalchemy import func, select
 from database import db_dependency
+from rate_limit import limiter
 from starlette import status
 from data_models import LicenseDistribution, ModelMetrics, PipelineOverview, TagPopularity
 from schemas.analytics import (
@@ -12,7 +11,6 @@ from schemas.analytics import (
 	TagPopularityResponse,
 )
 
-limiter = Limiter(key_func=get_remote_address)
 analytics_router = APIRouter(
 	prefix="/api/v1/analytics",
 	tags=["analytics"],
@@ -30,7 +28,7 @@ async def get_pipeline_overview(
 	request:Request,
 	db: db_dependency,
 	limit: int = Query(default=100, ge=1, le=10000),
-	offset: int = Query(default=0, ge=0),
+	offset: int = Query(default=0, ge=0, le=1_000_000),
 ):
 	query = (
 		select(PipelineOverview)
@@ -52,7 +50,7 @@ async def get_license_distribution(
 	request:Request,
 	db: db_dependency,
 	limit: int = Query(default=100, ge=1, le=10000),
-	offset: int = Query(default=0, ge=0)):
+	offset: int = Query(default=0, ge=0, le=1_000_000)):
 	
     query = (
 		select(LicenseDistribution)
@@ -78,7 +76,7 @@ async def get_tag_popularity(
 	request:Request,
 	db: db_dependency,
 	limit: int = Query(default=100, ge=1, le=10000),
-	offset: int = Query(default=0, ge=0),
+	offset: int = Query(default=0, ge=0, le=1_000_000),
 ):
 	query = (
 		select(TagPopularity)

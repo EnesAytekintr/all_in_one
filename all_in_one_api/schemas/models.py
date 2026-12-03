@@ -24,3 +24,11 @@ class ModelMetricsResponse(BaseModel):
     dbt_updated_at: datetime | None = None
     dbt_valid_from: datetime | None = None
     dbt_valid_to: datetime | None = None
+
+
+class ModelMetadataResponse(BaseModel):
+    model_id: str
+    tags: list[str]
+    languages: list[str]
+    datasets: list[str]
+

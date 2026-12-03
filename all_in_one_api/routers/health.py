@@ -1,15 +1,13 @@
 from fastapi import APIRouter, Request
 from database import db_dependency
+from rate_limit import limiter
 from sqlalchemy import select
-from slowapi import Limiter
-from slowapi.util import get_remote_address
 
 
 health_router = APIRouter(
     prefix="/api/v1/health",
     tags=["health"]
 )
-limiter = Limiter(key_func=get_remote_address)
 
 @health_router.get("/")
 @limiter.limit("30/minute")

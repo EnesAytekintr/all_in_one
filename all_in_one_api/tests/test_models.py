@@ -4,7 +4,7 @@ from httpx import AsyncClient
 from fastapi import status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from data_models import ModelMetrics
+from data_models import ModelDataset, ModelLanguage, ModelMetrics, ModelTag
 
 
 @pytest.mark.asyncio
@@ -191,3 +191,337 @@ async def test_get_models_invalid_pagination_parameters(client: AsyncClient):
 
     res_neg_offset = await client.get("/api/v1/models/?offset=-1")
     assert res_neg_offset.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+@pytest.mark.asyncio
+async def test_get_models_search_case_insensitive_and_current_only(
+    client: AsyncClient, db_session: AsyncSession
+):
+    now = datetime.now(timezone.utc)
+    m_match = ModelMetrics(
+        pk_model_version_id="s1",
+        model_id="meta-llama/Llama-3.1-8B-Instruct",
+        fk_author_id="meta",
+        downloads=50000,
+        likes=1200,
+        pipeline_tag="text-generation",
+        gated_status="auto",
+        is_private=False,
+        created_at=now,
+        last_modified=now,
+        is_current=True,
+    )
+    m_old_match = ModelMetrics(
+        pk_model_version_id="s2",
+        model_id="meta-llama/Llama-3.1-8B-Instruct",
+        fk_author_id="meta",
+        downloads=1000,
+        likes=50,
+        pipeline_tag="text-generation",
+        gated_status="auto",
+        is_private=False,
+        created_at=now,
+        last_modified=now,
+        is_current=False,
+    )
+    m_other = ModelMetrics(
+        pk_model_version_id="s3",
+        model_id="openai/whisper-large-v3",
+        fk_author_id="openai",
+        downloads=90000,
+        likes=3000,
+        pipeline_tag="automatic-speech-recognition",
+        gated_status="False",
+        is_private=False,
+        created_at=now,
+        last_modified=now,
+        is_current=True,
+    )
+    db_session.add_all([m_match, m_old_match, m_other])
+    await db_session.commit()
+
+    res = await client.get("/api/v1/models/?search=LLAMA")
+    assert res.status_code == status.HTTP_200_OK
+    items = res.json()
+    assert len(items) == 1
+    assert items[0]["pk_model_version_id"] == "s1"
+
+
+@pytest.mark.asyncio
+async def test_get_models_filtered_sort_by_options(
+    client: AsyncClient, db_session: AsyncSession
+):
+    t1 = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    t2 = datetime(2025, 6, 1, tzinfo=timezone.utc)
+    t3 = datetime(2026, 2, 1, tzinfo=timezone.utc)
+
+    m_a = ModelMetrics(
+        pk_model_version_id="sort1",
+        model_id="org/a-most-downloads",
+        fk_author_id="org",
+        downloads=90000,
+        likes=100,
+        pipeline_tag="text-generation",
+        gated_status="False",
+        is_private=False,
+        created_at=t1,
+        last_modified=t1,
+        is_current=True,
+    )
+    m_b = ModelMetrics(
+        pk_model_version_id="sort2",
+        model_id="org/b-most-likes",
+        fk_author_id="org",
+        downloads=10000,
+        likes=5000,
+        pipeline_tag="text-generation",
+        gated_status="False",
+        is_private=False,
+        created_at=t1,
+        last_modified=t2,
+        is_current=True,
+    )
+    m_c = ModelMetrics(
+        pk_model_version_id="sort3",
+        model_id="org/c-newest",
+        fk_author_id="org",
+        downloads=500,
+        likes=20,
+        pipeline_tag="text-generation",
+        gated_status="False",
+        is_private=False,
+        created_at=t1,
+        last_modified=t3,
+        is_current=True,
+    )
+    db_session.add_all([m_a, m_b, m_c])
+    await db_session.commit()
+
+    res_dl = await client.get(
+        "/api/v1/models/?pipeline_tag=text-generation&sort_by=downloads"
+    )
+    assert res_dl.status_code == status.HTTP_200_OK
+    assert [m["model_id"] for m in res_dl.json()] == [
+        "org/a-most-downloads",
+        "org/b-most-likes",
+        "org/c-newest",
+    ]
+
+    res_likes = await client.get(
+        "/api/v1/models/?pipeline_tag=text-generation&sort_by=likes"
+    )
+    assert res_likes.status_code == status.HTTP_200_OK
+    assert res_likes.json()[0]["model_id"] == "org/b-most-likes"
+
+    res_recent = await client.get(
+        "/api/v1/models/?pipeline_tag=text-generation&sort_by=last_modified"
+    )
+    assert res_recent.status_code == status.HTTP_200_OK
+    assert res_recent.json()[0]["model_id"] == "org/c-newest"
+
+    res_invalid = await client.get("/api/v1/models/?sort_by=invalid_field")
+    assert res_invalid.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+@pytest.mark.asyncio
+async def test_get_model_history_chronological_scd2_and_slash_id(
+    client: AsyncClient, db_session: AsyncSession
+):
+    t1 = datetime(2024, 1, 10, tzinfo=timezone.utc)
+    t2 = datetime(2024, 6, 15, tzinfo=timezone.utc)
+    t3 = datetime(2025, 2, 20, tzinfo=timezone.utc)
+
+    v3_current = ModelMetrics(
+        pk_model_version_id="hist_v3",
+        model_id="meta-llama/Llama-3-8B",
+        fk_author_id="meta",
+        downloads=500000,
+        likes=15000,
+        pipeline_tag="text-generation",
+        gated_status="auto",
+        is_private=False,
+        created_at=t1,
+        last_modified=t3,
+        is_current=True,
+        dbt_valid_from=t3,
+        dbt_valid_to=None,
+    )
+    v1_oldest = ModelMetrics(
+        pk_model_version_id="hist_v1",
+        model_id="meta-llama/Llama-3-8B",
+        fk_author_id="meta",
+        downloads=10000,
+        likes=500,
+        pipeline_tag="text-generation",
+        gated_status="auto",
+        is_private=False,
+        created_at=t1,
+        last_modified=t1,
+        is_current=False,
+        dbt_valid_from=t1,
+        dbt_valid_to=t2,
+    )
+    v2_mid = ModelMetrics(
+        pk_model_version_id="hist_v2",
+        model_id="meta-llama/Llama-3-8B",
+        fk_author_id="meta",
+        downloads=120000,
+        likes=4200,
+        pipeline_tag="text-generation",
+        gated_status="auto",
+        is_private=False,
+        created_at=t1,
+        last_modified=t2,
+        is_current=False,
+        dbt_valid_from=t2,
+        dbt_valid_to=t3,
+    )
+    other_model = ModelMetrics(
+        pk_model_version_id="hist_other",
+        model_id="google/gemma-2b",
+        fk_author_id="google",
+        downloads=999,
+        likes=10,
+        gated_status="false",
+        is_private=False,
+        created_at=t1,
+        last_modified=t1,
+        is_current=True,
+        dbt_valid_from=t1,
+        dbt_valid_to=None,
+    )
+    # Intentionally add out of chronological order
+    db_session.add_all([v3_current, v1_oldest, v2_mid, other_model])
+    await db_session.commit()
+
+    res = await client.get("/api/v1/models/history/meta-llama/Llama-3-8B")
+    assert res.status_code == status.HTTP_200_OK
+    items = res.json()
+    assert [item["pk_model_version_id"] for item in items] == [
+        "hist_v1",
+        "hist_v2",
+        "hist_v3",
+    ]
+    assert [item["is_current"] for item in items] == [False, False, True]
+    assert [item["downloads"] for item in items] == [10000, 120000, 500000]
+
+    res_limited = await client.get(
+        "/api/v1/models/history/meta-llama/Llama-3-8B?limit=2"
+    )
+    assert res_limited.status_code == status.HTTP_200_OK
+    limited_items = res_limited.json()
+    assert [item["pk_model_version_id"] for item in limited_items] == [
+        "hist_v2",
+        "hist_v3",
+    ]
+    assert [item["is_current"] for item in limited_items] == [False, True]
+
+
+@pytest.mark.asyncio
+async def test_get_model_history_404_and_invalid_limit(client: AsyncClient):
+    res_404 = await client.get("/api/v1/models/history/unknown-org/no-such-model")
+    assert res_404.status_code == status.HTTP_404_NOT_FOUND
+    assert res_404.json()["detail"] == "Model not found"
+
+    res_zero = await client.get("/api/v1/models/history/org/model?limit=0")
+    assert res_zero.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+    res_too_high = await client.get("/api/v1/models/history/org/model?limit=501")
+    assert res_too_high.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+@pytest.mark.asyncio
+async def test_get_model_metadata_sorted_and_slash_id(
+    client: AsyncClient, db_session: AsyncSession
+):
+    target_id = "Qwen/Qwen2.5-7B-Instruct"
+    db_session.add_all([
+        ModelTag(pk_model_tag_id="t1", model_id=target_id, tag="transformers"),
+        ModelTag(pk_model_tag_id="t2", model_id=target_id, tag="chat"),
+        ModelTag(pk_model_tag_id="t3", model_id=target_id, tag="pytorch"),
+        ModelTag(pk_model_tag_id="t_other", model_id="other/model", tag="unrelated"),
+        ModelLanguage(pk_model_language_id="l1", model_id=target_id, language="zh"),
+        ModelLanguage(pk_model_language_id="l2", model_id=target_id, language="en"),
+        ModelLanguage(pk_model_language_id="l_other", model_id="other/model", language="fr"),
+        ModelDataset(pk_model_datasets_id="d1", model_id=target_id, dataset="wikipedia"),
+        ModelDataset(pk_model_datasets_id="d2", model_id=target_id, dataset="c4"),
+        ModelDataset(pk_model_datasets_id="d_other", model_id="other/model", dataset="mnist"),
+    ])
+    await db_session.commit()
+
+    res = await client.get(f"/api/v1/models/metadata/{target_id}")
+    assert res.status_code == status.HTTP_200_OK
+    assert res.json() == {
+        "model_id": target_id,
+        "tags": ["chat", "pytorch", "transformers"],
+        "languages": ["en", "zh"],
+        "datasets": ["c4", "wikipedia"],
+    }
+
+
+@pytest.mark.asyncio
+async def test_get_model_metadata_empty_returns_empty_lists(client: AsyncClient):
+    res = await client.get("/api/v1/models/metadata/sparse-org/no-metadata-model")
+    assert res.status_code == status.HTTP_200_OK
+    assert res.json() == {
+        "model_id": "sparse-org/no-metadata-model",
+        "tags": [],
+        "languages": [],
+        "datasets": [],
+    }
+
+
+@pytest.mark.asyncio
+async def test_get_models_search_like_escape_and_large_offset_validation(
+    client: AsyncClient, db_session: AsyncSession
+):
+    now = datetime.now(timezone.utc)
+    db_session.add_all([
+        ModelMetrics(
+            pk_model_version_id="esc1",
+            model_id="org/regular-model",
+            fk_author_id="org",
+            downloads=100,
+            likes=10,
+            gated_status="false",
+            is_private=False,
+            created_at=now,
+            last_modified=now,
+            is_current=True,
+        ),
+        ModelMetrics(
+            pk_model_version_id="esc2",
+            model_id="org/100%-quantized",
+            fk_author_id="org",
+            downloads=200,
+            likes=20,
+            gated_status="false",
+            is_private=False,
+            created_at=now,
+            last_modified=now,
+            is_current=True,
+        ),
+    ])
+    await db_session.commit()
+
+    # %25 decodes to '%' and must NOT act as SQL wildcard matching all models
+    res_pct = await client.get("/api/v1/models/?search=%25")
+    assert res_pct.status_code == status.HTTP_200_OK
+    assert [m["model_id"] for m in res_pct.json()] == ["org/100%-quantized"]
+
+    # Huge offset must return 422 instead of 500 OverflowError
+    res_huge_offset = await client.get("/api/v1/models/?offset=99999999999999999999")
+    assert res_huge_offset.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+@pytest.mark.asyncio
+async def test_empty_model_id_rejected_on_metadata_and_history(client: AsyncClient):
+    res_meta_empty = await client.get("/api/v1/models/metadata/")
+    assert res_meta_empty.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+    res_meta_spaces = await client.get("/api/v1/models/metadata/%20%20")
+    assert res_meta_spaces.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+    res_hist_empty = await client.get("/api/v1/models/history/")
+    assert res_hist_empty.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
