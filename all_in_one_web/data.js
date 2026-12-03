@@ -1,8 +1,3 @@
-/**
- * Statik örneklem verisi — FastAPI response şemalarıyla birebir uyumlu.
- * Kaynak: all_in_one_data_extracting/model_data/model.csv (100.000 model özeti)
- * Sonraki aşamada doğrudan http://localhost:8000/api/v1/* endpoint'leriyle değiştirilecek.
- */
 window.STATIC_DATA = {
   summary: {
     total_models: 100000,

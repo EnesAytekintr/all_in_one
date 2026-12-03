@@ -31,3 +31,14 @@ model_files/
 *.swo
 *~
 .DS_Store
+
+# --- Review Reports & Local Deploy Notes ---
+reports/*
+!reports/README.md
+DEPLOY.md
+.agent/workers/DEPLOY.md
+
+# --- Local / Private Web App & Build Artifacts ---
+all_in_one_web_private/
+all_in_one_web/node_modules/
+all_in_one_web/dist/

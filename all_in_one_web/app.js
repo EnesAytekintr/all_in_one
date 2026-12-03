@@ -17,7 +17,7 @@ function formatCompact(value) {
 }
 
 function formatFull(value) {
-  return new Intl.NumberFormat("tr-TR").format(value);
+  return new Intl.NumberFormat("en-US").format(value);
 }
 
 function escapeHtml(str) {
@@ -31,10 +31,10 @@ function escapeHtml(str) {
 function renderKpis() {
   const { summary } = data;
   const kpis = [
-    { label: "Takip Edilen Model", value: formatFull(summary.total_models), meta: "GET /api/v1/analytics/summary" },
-    { label: "Toplam İndirme", value: formatCompact(summary.total_downloads), meta: `${formatFull(summary.total_downloads)}` },
-    { label: "Aktif Yazar / Kurum", value: formatFull(summary.active_authors), meta: "dim_author_v1" },
-    { label: "Toplam Beğeni", value: formatCompact(summary.total_likes), meta: "fct_model_metrics_v1" },
+    { label: "Tracked Models", value: formatFull(summary.total_models), meta: "GET /api/v1/analytics/summary" },
+    { label: "Total Downloads", value: formatCompact(summary.total_downloads), meta: `${formatFull(summary.total_downloads)}` },
+    { label: "Active Authors / Orgs", value: formatFull(summary.active_authors), meta: "dim_author_v1" },
+    { label: "Total Likes", value: formatCompact(summary.total_likes), meta: "fct_model_metrics_v1" },
   ];
 
   document.getElementById("kpi-grid").innerHTML = kpis
@@ -107,7 +107,7 @@ function renderModels() {
             <span class="model-author">${escapeHtml(m.author)}</span>
           </div>
         </td>
-        <td>${m.pipeline_tag ? `<span class="badge badge-sky">${escapeHtml(m.pipeline_tag)}</span>` : `<span class="badge badge-neutral">belirtilmemiş</span>`}</td>
+        <td>${m.pipeline_tag ? `<span class="badge badge-sky">${escapeHtml(m.pipeline_tag)}</span>` : `<span class="badge badge-neutral">unspecified</span>`}</td>
         <td>${m.library_name ? `<span class="badge badge-neutral">${escapeHtml(m.library_name)}</span>` : "—"}</td>
         <td>${m.license ? `<span class="badge badge-emerald">${escapeHtml(m.license)}</span>` : "—"}</td>
         <td class="num">${formatCompact(m.downloads)}</td>
@@ -131,7 +131,7 @@ function renderPipelines() {
           </div>
           <div class="bar-stats">
             <span>${formatCompact(p.total_downloads)}</span>
-            <span>%${p.market_share_percentage}</span>
+            <span>${p.market_share_percentage}%</span>
           </div>
         </div>
         <div class="bar-track">
@@ -153,11 +153,11 @@ function renderLicenses() {
         <div class="bar-top">
           <div class="bar-label-group">
             <span class="bar-title">${escapeHtml(l.license)}</span>
-            <span class="badge ${gatedClass}">gated %${l.gated_percentage}</span>
+            <span class="badge ${gatedClass}">gated ${l.gated_percentage}%</span>
           </div>
           <div class="bar-stats">
             <span>${formatCompact(l.total_downloads)}</span>
-            <span>%${l.market_share_percentage}</span>
+            <span>${l.market_share_percentage}%</span>
           </div>
         </div>
         <div class="bar-track">
@@ -187,15 +187,15 @@ function renderAuthors() {
         </div>
         <div class="author-metrics">
           <div>
-            <div class="author-metric-label">İndirme</div>
+            <div class="author-metric-label">Downloads</div>
             <div class="author-metric-val">${formatCompact(a.total_downloads)}</div>
           </div>
           <div>
-            <div class="author-metric-label">Beğeni</div>
+            <div class="author-metric-label">Likes</div>
             <div class="author-metric-val">${formatCompact(a.total_likes)}</div>
           </div>
           <div>
-            <div class="author-metric-label">Model</div>
+            <div class="author-metric-label">Models</div>
             <div class="author-metric-val">${formatFull(a.total_models)}</div>
           </div>
         </div>
@@ -211,7 +211,7 @@ function renderTags() {
       <article class="tag-card">
         <div class="tag-name">#${escapeHtml(t.tag)}</div>
         <div class="tag-meta">
-          <span>${formatFull(t.total_models_using_tag)} model</span>
+          <span>${formatFull(t.total_models_using_tag)} models</span>
           <span>${formatCompact(t.total_downloads)} dl</span>
         </div>
       </article>`
@@ -219,7 +219,6 @@ function renderTags() {
     .join("");
 }
 
-/* Detail Drawer */
 const drawer = document.getElementById("model-drawer");
 const backdrop = document.getElementById("drawer-backdrop");
 
@@ -231,27 +230,27 @@ function openDrawer(modelId) {
   document.getElementById("drawer-body").innerHTML = `
     <div class="drawer-kpis">
       <div class="drawer-kpi">
-        <span>Toplam İndirme</span>
+        <span>Total Downloads</span>
         <strong>${formatCompact(model.downloads)}</strong>
       </div>
       <div class="drawer-kpi">
-        <span>Beğeni</span>
+        <span>Likes</span>
         <strong>${formatFull(model.likes)}</strong>
       </div>
     </div>
 
     <dl class="meta-list">
-      <div class="meta-row"><dt>Yazar</dt><dd>${escapeHtml(model.author)}</dd></div>
-      <div class="meta-row"><dt>Görev (Pipeline)</dt><dd>${escapeHtml(model.pipeline_tag || "—")}</dd></div>
-      <div class="meta-row"><dt>Kütüphane</dt><dd>${escapeHtml(model.library_name || "—")}</dd></div>
-      <div class="meta-row"><dt>Lisans</dt><dd>${escapeHtml(model.license || "—")}</dd></div>
+      <div class="meta-row"><dt>Author</dt><dd>${escapeHtml(model.author)}</dd></div>
+      <div class="meta-row"><dt>Task (Pipeline)</dt><dd>${escapeHtml(model.pipeline_tag || "—")}</dd></div>
+      <div class="meta-row"><dt>Library</dt><dd>${escapeHtml(model.library_name || "—")}</dd></div>
+      <div class="meta-row"><dt>License</dt><dd>${escapeHtml(model.license || "—")}</dd></div>
       <div class="meta-row"><dt>Base Model</dt><dd>${escapeHtml(model.base_model || "—")}</dd></div>
-      <div class="meta-row"><dt>Gated Durumu</dt><dd>${escapeHtml(model.gated_status)}</dd></div>
-      <div class="meta-row"><dt>Son Güncelleme</dt><dd>${escapeHtml(model.last_modified)}</dd></div>
+      <div class="meta-row"><dt>Gated Status</dt><dd>${escapeHtml(model.gated_status)}</dd></div>
+      <div class="meta-row"><dt>Last Modified</dt><dd>${escapeHtml(model.last_modified)}</dd></div>
     </dl>
 
     <a class="hf-link-btn" href="https://huggingface.co/${encodeURI(model.model_id)}" target="_blank" rel="noopener noreferrer">
-      Hugging Face'te Aç ↗
+      Open on Hugging Face ↗
     </a>
   `;
 
@@ -266,7 +265,6 @@ function closeDrawer() {
   backdrop.hidden = true;
 }
 
-/* Theme Toggle */
 function initTheme() {
   const saved = localStorage.getItem("hf_pulse_theme");
   const theme = saved || "dark";
@@ -285,7 +283,6 @@ function applyTheme(theme) {
   document.getElementById("icon-moon").hidden = theme === "dark";
 }
 
-/* Events */
 function bindEvents() {
   document.getElementById("model-search").addEventListener("input", (e) => {
     state.search = e.target.value;
@@ -332,7 +329,6 @@ function bindEvents() {
   });
 }
 
-/* Init */
 initTheme();
 renderKpis();
 populateFilters();
