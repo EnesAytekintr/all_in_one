@@ -15,6 +15,10 @@ package-lock.concurrent-update-lock
 logs/
 *.log
 
+# --- Dagster ---
+.tmp_dagster_home_*/
+dagster_home/
+
 profiles.yml
 *.user.yml
 .env
