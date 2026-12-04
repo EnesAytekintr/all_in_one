@@ -5,6 +5,7 @@ from fastapi import status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from data_models import (
+    GlobalSummary,
     LicenseDistribution,
     ModelMetrics,
     PipelineOverview,
@@ -161,6 +162,29 @@ async def test_get_analytics_summary_current_only_and_distinct(
         "total_models": 3,
         "total_downloads": 4000.0,
         "active_authors": 2,
+    }
+
+
+@pytest.mark.asyncio
+async def test_get_analytics_summary_prefers_global_summary_mart(
+    client: AsyncClient, db_session: AsyncSession
+):
+    db_session.add(
+        GlobalSummary(
+            pk_global_summary_id="global_1",
+            total_models=3280000,
+            total_downloads=95000000000,
+            active_authors=661000,
+        )
+    )
+    await db_session.commit()
+
+    response = await client.get("/api/v1/analytics/summary")
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == {
+        "total_models": 3280000,
+        "total_downloads": 95000000000.0,
+        "active_authors": 661000,
     }
 
 

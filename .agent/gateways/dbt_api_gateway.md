@@ -45,4 +45,8 @@ mart_pipeline_overview -> dev.mart_pipeline_overview_v1  (ORM:PipelineOverview, 
 mart_tag_popularity -> dev.mart_tag_popularity_v1  (ORM:TagPopularity, v1, yaml:models/marts/mart/_mart_models.yml, idx:[])
   api_access: WHERE tag IS NOT NULL ORDER BY rank_by_downloads ASC (GET /analytics/tags)
   cols: { pk_tag_popularity_id:str![PK], tag:str![UQ], total_models_using_tag:bigint!, total_downloads:numeric!, total_tag_likes:numeric!, avg_downloads_per_model:numeric!, market_share_percentage:numeric!, rank_by_downloads:bigint![UQ] }
+
+mart_global_summary -> dev.mart_global_summary_v1  (ORM:GlobalSummary, v1, yaml:models/marts/mart/_mart_models.yml, idx:[])
+  api_access: SELECT * LIMIT 1 (GET /analytics/summary, single-row pre-aggregated KPIs)
+  cols: { pk_global_summary_id:str![PK], total_models:bigint!, total_downloads:numeric!, active_authors:bigint! }
 ```

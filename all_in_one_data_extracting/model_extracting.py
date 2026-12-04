@@ -3,6 +3,8 @@ import csv
 import itertools
 import logging
 import os
+import re
+import urllib.request
 from dotenv import load_dotenv
 from tqdm import tqdm
 
@@ -68,14 +70,41 @@ def _normalize_gated(value) -> str:
     return text.lower()
 
 
-def _parse_limit(raw_value: str | None, default: int | None = 100000) -> int | None:
-    if raw_value is None:
-        return default
-    cleaned = raw_value.strip().lower()
-    if not cleaned or cleaned == "none":
+def fetch_hub_model_count(timeout: int = 10) -> int | None:
+    headers = {"User-Agent": "all_in_one_elt/1.0"}
+    if TOKEN:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    req = urllib.request.Request("https://huggingface.co/models", headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            body = response.read().decode("utf-8", errors="ignore")
+    except Exception:
         return None
+
+    match = re.search(r'(?:"|&quot;)numTotalItems(?:"|&quot;)\s*:\s*(\d+)', body)
+    if not match:
+        return None
+    count = int(match.group(1))
+    return count if count > 0 else None
+
+
+def resolve_limit(raw_value: str | None) -> int | None:
+    hub_total = fetch_hub_model_count()
+    if raw_value is None:
+        return hub_total
+
+    cleaned = raw_value.strip().lower()
+    if not cleaned or cleaned in ("max", "all", "none"):
+        return hub_total
+
     parsed = int(cleaned)
-    return parsed if parsed > 0 else None
+    if parsed <= 0:
+        return hub_total
+
+    if hub_total is not None and parsed > hub_total:
+        return hub_total
+
+    return parsed
 
 
 def model_to_record(limit: int | None):
@@ -154,7 +183,7 @@ def models_to_csv(csv_path: str, limit: int | None) -> int:
 
 
 def main():
-    limit = _parse_limit(os.getenv("LIMIT"), default=100000)
+    limit = resolve_limit(os.getenv("LIMIT"))
     csv_path = os.getenv("CSV_PATH", "all_in_one_data_extracting/model_data/model.csv")
 
     models_to_csv(csv_path=csv_path, limit=limit)

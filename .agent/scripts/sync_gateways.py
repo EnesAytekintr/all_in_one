@@ -46,6 +46,7 @@ DBT_API_ACCESS_PATTERNS: dict[str, str] = {
     "mart_license_distribution": "`ORDER BY rank_by_downloads ASC` (`GET /analytics/licenses`)",
     "mart_pipeline_overview": "`ORDER BY rank_by_downloads ASC` (`GET /analytics/pipelines`)",
     "mart_tag_popularity": "`WHERE tag IS NOT NULL ORDER BY rank_by_downloads ASC` (`GET /analytics/tags`)",
+    "mart_global_summary": "`SELECT * LIMIT 1` (`GET /analytics/summary`, single-row pre-aggregated KPIs)",
 }
 
 
@@ -250,6 +251,7 @@ def build_dbt_api_gateway() -> str:
         data_models.LicenseDistribution,
         data_models.PipelineOverview,
         data_models.TagPopularity,
+        data_models.GlobalSummary,
     ]
 
     table_blocks: list[str] = []

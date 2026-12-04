@@ -9,18 +9,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
-from all_in_one_data_extracting.model_extracting import models_to_csv
+from all_in_one_data_extracting.model_extracting import models_to_csv, resolve_limit
 from .project import hf_models_project
-
-
-def _parse_limit(raw_value: str | None, default: int | None = 100000) -> int | None:
-    if raw_value is None:
-        return default
-    cleaned = raw_value.strip().lower()
-    if not cleaned or cleaned == "none":
-        return None
-    parsed = int(cleaned)
-    return parsed if parsed > 0 else None
 
 
 def _count_csv_rows(csv_path: str) -> int:
@@ -40,7 +30,7 @@ def _count_csv_rows(csv_path: str) -> int:
     description="Runs model_extracting.py script and streams metadata into CSV.",
 )
 def raw_models(context: AssetExecutionContext) -> int:
-    limit = _parse_limit(os.getenv("LIMIT"), default=100000)
+    limit = resolve_limit(os.getenv("LIMIT"))
 
     csv_path = os.getenv(
         "CSV_PATH",
@@ -92,6 +82,7 @@ def ingestion(context: AssetExecutionContext) -> int:
         dbname=os.getenv("DB_NAME", "hf_models_db"),
         user=os.getenv("DB_USER", "postgres"),
         password=os.getenv("DB_PASSWORD", "postgres"),
+        sslmode=os.getenv("DB_SSL_MODE", "prefer"),
     )
     cur = conn.cursor()
     try:

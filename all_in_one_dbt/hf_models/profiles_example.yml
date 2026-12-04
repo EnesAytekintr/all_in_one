@@ -9,5 +9,5 @@ hf_models:
       port: "{{ env_var('DB_PORT', 5432) | as_number }}"
       dbname: "{{ env_var('DB_NAME', 'hf_models_db') }}"
       schema: dev
-      #sslmode: require # If your database in cloud this is necessery
+      sslmode: "{{ env_var('DB_SSL_MODE', 'prefer') }}"
       threads: 4

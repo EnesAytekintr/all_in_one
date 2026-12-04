@@ -10,32 +10,31 @@ dim_path = BASE_DIR / "all_in_one_dbt/hf_models/models/marts/dimension/_dim_mode
 mart_path = BASE_DIR / "all_in_one_dbt/hf_models/models/marts/mart/_mart_models.yml"
 int_path = BASE_DIR / "all_in_one_dbt/hf_models/models/intermediate/_int_models.yml"
 
-with open(fct_path, "r", encoding="utf-8") as f, \
-     open(dim_path, "r", encoding="utf-8") as d, \
-     open(mart_path, "r", encoding="utf-8") as m, \
-     open(int_path, "r", encoding="utf-8") as i:
+def _load_models_by_name(path: Path) -> dict[str, dict]:
+    if not path.is_file():
+        return {}
+    with open(path, "r", encoding="utf-8") as handle:
+        models = (yaml.safe_load(handle) or {}).get("models", [])
+    return {model["name"]: model for model in models}
 
-    fct_data = yaml.safe_load(f)["models"]
-    dim_data = yaml.safe_load(d)["models"]
-    mart_data = yaml.safe_load(m)["models"]
-    int_data = yaml.safe_load(i)["models"]
 
-    facts_by_name = {model["name"]: model for model in fct_data}
-    dimensions_by_name = {model["name"]: model for model in dim_data}
-    marts_by_name = {model["name"]: model for model in mart_data}
-    intermediates_by_name = {model["name"]: model for model in int_data}
+facts_by_name = _load_models_by_name(fct_path)
+dimensions_by_name = _load_models_by_name(dim_path)
+marts_by_name = _load_models_by_name(mart_path)
+intermediates_by_name = _load_models_by_name(int_path)
 
-    fct_model_version = facts_by_name.get("fct_model_metrics", {}).get("latest_version", "1")
-    dim_model_version = dimensions_by_name.get("dim_author", {}).get("latest_version", "1")
+fct_model_version = facts_by_name.get("fct_model_metrics", {}).get("latest_version", "1")
+dim_model_version = dimensions_by_name.get("dim_author", {}).get("latest_version", "1")
 
-    tag_popularity_version = marts_by_name.get("mart_tag_popularity", {}).get("latest_version", "1")
-    license_distribution_version = marts_by_name.get("mart_license_distribution", {}).get("latest_version", "1")
-    pipeline_overview_version = marts_by_name.get("mart_pipeline_overview", {}).get("latest_version", "1")
-    author_leaderboard_version = marts_by_name.get("mart_author_leaderboard", {}).get("latest_version", "1")
+tag_popularity_version = marts_by_name.get("mart_tag_popularity", {}).get("latest_version", "1")
+license_distribution_version = marts_by_name.get("mart_license_distribution", {}).get("latest_version", "1")
+pipeline_overview_version = marts_by_name.get("mart_pipeline_overview", {}).get("latest_version", "1")
+author_leaderboard_version = marts_by_name.get("mart_author_leaderboard", {}).get("latest_version", "1")
+global_summary_version = marts_by_name.get("mart_global_summary", {}).get("latest_version", "1")
 
-    model_tags_version = intermediates_by_name.get("int_model_tags", {}).get("latest_version", "1")
-    model_language_version = intermediates_by_name.get("int_model_language", {}).get("latest_version", "1")
-    model_dataset_version = intermediates_by_name.get("int_model_dataset", {}).get("latest_version", "1")
+model_tags_version = intermediates_by_name.get("int_model_tags", {}).get("latest_version", "1")
+model_language_version = intermediates_by_name.get("int_model_language", {}).get("latest_version", "1")
+model_dataset_version = intermediates_by_name.get("int_model_dataset", {}).get("latest_version", "1")
 
 class ModelMetrics(Base):
     __tablename__ = f"fct_model_metrics_v{fct_model_version}"
@@ -156,4 +155,14 @@ class ModelDataset(Base):
     pk_model_datasets_id = Column(String, primary_key=True)
     model_id = Column(String, nullable=False)
     dataset = Column(String, nullable=False)
+
+
+class GlobalSummary(Base):
+    __tablename__ = f"mart_global_summary_v{global_summary_version}"
+    __table_args__ = {"schema": "dev"}
+
+    pk_global_summary_id = Column(String, primary_key=True)
+    total_models = Column(BigInteger, nullable=False)
+    total_downloads = Column(Numeric, nullable=False)
+    active_authors = Column(BigInteger, nullable=False)
 

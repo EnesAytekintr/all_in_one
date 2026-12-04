@@ -38,7 +38,8 @@ This subdirectory houses the analytical transformation core of the project, turn
                    ├───► mart_author_leaderboard
                    ├───► mart_pipeline_overview
                    ├───► mart_tag_popularity
-                   └───► mart_license_distribution
+                   ├───► mart_license_distribution
+                   └───► mart_global_summary
 ```
 
 ---
@@ -58,6 +59,7 @@ This subdirectory houses the analytical transformation core of the project, turn
 | **Marts** | `mart_pipeline_overview` | `table` | Domain breakdown by `pipeline_tag`: dominant libraries, download counts, and task market share. |
 | **Marts** | `mart_tag_popularity` | `table` | Tag rankings: model adoption counts, aggregated downloads, and engagement metrics. |
 | **Marts** | `mart_license_distribution` | `table` | License share metrics, gated model counts, and commercial friendliness distribution. |
+| **Marts** | `mart_global_summary` | `table` | Pre-aggregated single-row global KPIs (`total_models`, `total_downloads`, `active_authors`) serving low-latency `/api/v1/analytics/summary` reads. |
 
 ---
 

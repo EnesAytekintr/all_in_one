@@ -1,9 +1,16 @@
 from fastapi import APIRouter, Query, Request
 from sqlalchemy import func, select
+from sqlalchemy.exc import SQLAlchemyError
 from database import db_dependency
 from rate_limit import limiter
 from starlette import status
-from data_models import LicenseDistribution, ModelMetrics, PipelineOverview, TagPopularity
+from data_models import (
+	GlobalSummary,
+	LicenseDistribution,
+	ModelMetrics,
+	PipelineOverview,
+	TagPopularity,
+)
 from schemas.analytics import (
 	AnalyticsSummaryResponse,
 	LicenseDistributionResponse,
@@ -98,6 +105,18 @@ async def get_tag_popularity(
 async def get_analytics_summary(
 	request:Request,
 	db: db_dependency):
+	try:
+		summary_result = await db.execute(select(GlobalSummary).limit(1))
+		summary_row = summary_result.scalars().first()
+		if summary_row is not None:
+			return AnalyticsSummaryResponse(
+				total_models=summary_row.total_models,
+				total_downloads=summary_row.total_downloads,
+				active_authors=summary_row.active_authors,
+			)
+	except SQLAlchemyError:
+		await db.rollback()
+
 	query = select(
 		func.count(func.distinct(ModelMetrics.model_id)),
 		func.coalesce(func.sum(ModelMetrics.downloads), 0),

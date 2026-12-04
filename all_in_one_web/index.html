@@ -28,7 +28,7 @@
         </svg>
         <span class="brand-text">
           <strong>HF_PULSE</strong>
-          <small>ALL_IN_ONE ANALYTICS</small>
+          <small>HUGGING FACE CATALOG</small>
         </span>
       </a>
 
@@ -73,12 +73,12 @@
               <rect x="1" y="10" width="2" height="1" fill="currentColor"></rect>
               <rect x="8" y="10" width="2" height="1" fill="currentColor"></rect>
             </svg>
-            HUGGING FACE HUB · ELT &amp; ANALYTICS
+            HUGGING FACE HUB · LIVE CATALOG
           </span>
           <h1>Pulse of the Open AI Ecosystem</h1>
           <p>
-            Hugging Face model metrics flowing through PostgreSQL, dbt, and Dagster.
-            This zero-dependency static preview runs on a real dataset sample matching the FastAPI response schemas.
+            Filter and compare Hugging Face Hub models, top organizations,
+            license shares, and popular tags in a clean catalog preview.
           </p>
         </div>
 
@@ -156,9 +156,8 @@
             <div class="panel-header">
               <div>
                 <h2>Task Distribution</h2>
-                <p class="section-sub">Most downloaded <code>pipeline_tag</code> categories</p>
+                <p class="section-sub">Most downloaded model task categories</p>
               </div>
-              <span class="endpoint-badge">GET /analytics/pipelines</span>
             </div>
             <div id="pipelines-list" class="bar-list"></div>
           </div>
@@ -169,7 +168,6 @@
                 <h2>License &amp; Access Distribution</h2>
                 <p class="section-sub">Market share and gated access ratios</p>
               </div>
-              <span class="endpoint-badge">GET /analytics/licenses</span>
             </div>
             <div id="licenses-list" class="bar-list"></div>
           </div>
@@ -186,7 +184,6 @@
           </div>
 
           <div class="controls">
-            <span class="endpoint-badge">GET /authors/leaderboard</span>
             <div class="segmented" role="group" aria-label="Sort authors">
               <button type="button" class="seg-btn active" data-author-sort="downloads">Downloads</button>
               <button type="button" class="seg-btn" data-author-sort="likes">Likes</button>
@@ -204,9 +201,8 @@
         <div class="section-header">
           <div>
             <h2>Popular Semantic Tags</h2>
-            <p class="section-sub">Most frequently used cleaned <code>int_model_tags</code> values</p>
+            <p class="section-sub">Most frequently used model tags across the catalog</p>
           </div>
-          <span class="endpoint-badge">GET /analytics/tags</span>
         </div>
 
         <div id="tags-grid" class="tags-grid"></div>
@@ -217,17 +213,9 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div class="pipeline-flow">
-        <span class="flow-chip">Hugging Face API</span>
-        <span class="arrow">→</span>
-        <span class="flow-chip">Dagster</span>
-        <span class="arrow">→</span>
-        <span class="flow-chip">PostgreSQL + dbt</span>
-        <span class="arrow">→</span>
-        <span class="flow-chip">FastAPI</span>
-        <span class="arrow">→</span>
-        <strong class="flow-chip flow-chip-accent">all_in_one_web</strong>
+        <strong class="flow-chip flow-chip-accent">HF_PULSE</strong>
       </div>
-      <p class="footer-note">Static prototype v0.1 · Zero-dependency HTML/CSS/JS preview</p>
+      <p class="footer-note">Open AI Model Index · Static Preview</p>
     </div>
   </footer>
 

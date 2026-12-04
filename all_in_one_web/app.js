@@ -67,9 +67,9 @@ function renderKpis() {
     ? Math.round(summary.total_downloads / summary.total_models)
     : 0;
   const kpis = [
-    { label: "Tracked Models", value: formatFull(summary.total_models), meta: "GET /api/v1/analytics/summary" },
+    { label: "Tracked Models", value: formatFull(summary.total_models), meta: "Sample catalog" },
     { label: "Total Downloads", value: formatCompact(summary.total_downloads), meta: `${formatFull(summary.total_downloads)}` },
-    { label: "Active Authors / Orgs", value: formatFull(summary.active_authors), meta: "dim_author_v1" },
+    { label: "Active Authors / Orgs", value: formatFull(summary.active_authors), meta: "Verified publishers" },
     { label: "Avg Downloads / Model", value: formatCompact(avgDownloads), meta: `${formatFull(avgDownloads)} / model` },
   ];
 
