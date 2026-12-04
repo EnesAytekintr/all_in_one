@@ -16,6 +16,15 @@ health_router = APIRouter(
 
 
 @health_router.get(
+    "/live",
+    response_model=HealthResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def liveness_check():
+    return HealthResponse(status="ok")
+
+
+@health_router.get(
     "/",
     response_model=HealthResponse,
     status_code=status.HTTP_200_OK,

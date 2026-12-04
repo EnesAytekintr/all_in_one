@@ -6,7 +6,7 @@ from rate_limit import limiter
 from utils import escape_like
 from data_models import ModelDataset, ModelLanguage, ModelMetrics, ModelTag
 from schemas.models import ModelMetadataResponse, ModelMetricsResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 
 models_router = APIRouter(
@@ -53,7 +53,9 @@ async def get_models(
     if license:
         conditions.append(ModelMetrics.license == license)
     if gated_status:
-        conditions.append(ModelMetrics.gated_status == gated_status)
+        conditions.append(
+            func.lower(ModelMetrics.gated_status) == gated_status.strip().lower()
+        )
 
     order_clauses = [MODEL_SORT_COLUMNS[sort_by]]
     if sort_by != "model_id":

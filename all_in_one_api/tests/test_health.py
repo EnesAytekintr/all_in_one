@@ -10,6 +10,15 @@ async def test_health_check(client: AsyncClient):
     response = await client.get("/api/v1/health/")
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == {"status": "healthy"}
+    assert response.headers.get("cache-control") == "no-store"
+
+
+@pytest.mark.asyncio
+async def test_health_live_endpoint(client: AsyncClient):
+    response = await client.get("/api/v1/health/live")
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == {"status": "ok"}
+    assert response.headers.get("cache-control") == "no-store"
 
 
 @pytest.mark.asyncio

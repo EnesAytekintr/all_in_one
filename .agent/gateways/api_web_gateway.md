@@ -25,6 +25,7 @@ GET /api/v1/analytics/pipelines(limit?:int[1..10000]=100, offset?:int[0..1000000
 GET /api/v1/analytics/licenses(limit?:int[1..10000]=100, offset?:int[0..1000000]=0) -> LicenseDistributionResponse[]  [422,429]
 GET /api/v1/analytics/tags(limit?:int[1..10000]=100, offset?:int[0..1000000]=0) -> TagPopularityResponse[]  [422,429]
 GET /api/v1/analytics/summary -> AnalyticsSummaryResponse  [429]
+GET /api/v1/health/live -> HealthResponse  [429]
 GET /api/v1/health/ -> HealthResponse  [429]
 ```
 
