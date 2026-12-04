@@ -1,8 +1,7 @@
 WITH source AS (
     SELECT
-        author
+        COALESCE(NULLIF(TRIM(author), ''), 'unknown') AS author
     FROM {{ ref('stg_models', version=1) }}
-    WHERE author IS NOT NULL
 ),
 
 final AS (

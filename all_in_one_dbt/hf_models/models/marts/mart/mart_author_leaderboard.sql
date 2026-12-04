@@ -28,7 +28,7 @@ aggregated AS (
     FROM fct_models
     LEFT JOIN dim_author
         ON fct_models.fk_author_id = dim_author.pk_author_id
-    GROUP BY dim_author.author
+    GROUP BY COALESCE(dim_author.author, 'unknown')
 ),
 
 final AS (

@@ -1,7 +1,12 @@
-from fastapi import APIRouter, Request
-from database import db_dependency
-from rate_limit import limiter
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
 from sqlalchemy import select
+from starlette import status
+from database import db_dependency
+
+
+class HealthResponse(BaseModel):
+    status: str
 
 
 health_router = APIRouter(
@@ -9,17 +14,26 @@ health_router = APIRouter(
     tags=["health"]
 )
 
-@health_router.get("/")
-@limiter.limit("30/minute")
-async def health_check(
-    request:Request,
-    db: db_dependency):
 
-    query = select(1)
+@health_router.get(
+    "/",
+    response_model=HealthResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def health_check(db: db_dependency):
+    try:
+        result_raw = await db.execute(select(1))
+        result = result_raw.scalars().first()
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable",
+        )
 
-    result_raw = await db.execute(query)
+    if result != 1:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable",
+        )
 
-    result = result_raw.scalars().first()
-
-    if result:
-        return {"status": "healthy"}
+    return HealthResponse(status="healthy")

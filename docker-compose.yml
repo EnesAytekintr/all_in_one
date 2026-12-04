@@ -12,7 +12,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-hf_models_db}"]
       interval: 5s
       retries: 5
     networks:
@@ -33,7 +33,7 @@ services:
       - DB_USER=${DB_USER:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - TOKEN=${TOKEN}
-      - LIMIT=${LIMIT:-1000}
+      - LIMIT=${LIMIT:-100000}
       - CSV_PATH=/app/all_in_one_data_extracting/model_data/model.csv
       - DBT_PROFILES_DIR=/app/all_in_one_dbt/hf_models
       - DAGSTER_HOME=/app/dagster_home
@@ -44,6 +44,7 @@ services:
       - ./all_in_one_dbt:/app/all_in_one_dbt
       - ./all_in_one_data_extracting:/app/all_in_one_data_extracting
       - ./all_in_one_orchestration:/app/all_in_one_orchestration
+      - dagster_home:/app/dagster_home
     networks:
       - hf_net
 
@@ -59,6 +60,7 @@ services:
       - DB_HOST=db
       - DB_PORT=5432
       - ASYNC_DATABASE_URL=postgresql+asyncpg://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-hf_models_db}
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-127.0.0.1}
     depends_on:
       db:
         condition: service_healthy
@@ -69,6 +71,7 @@ services:
 
 volumes:
   pgdata:
+  dagster_home:
 
 networks:
   hf_net:

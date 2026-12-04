@@ -1,9 +1,15 @@
+from datetime import datetime
 import pytest
 from httpx import AsyncClient
 from fastapi import status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from data_models import LicenseDistribution, PipelineOverview, TagPopularity
+from data_models import (
+    LicenseDistribution,
+    ModelMetrics,
+    PipelineOverview,
+    TagPopularity,
+)
 
 
 @pytest.mark.asyncio
@@ -30,6 +36,7 @@ async def test_get_license_distribution(client: AsyncClient, db_session: AsyncSe
     assert data[0]["license"] == "apache-2.0"
     assert data[0]["market_share_percentage"] == 45.5
 
+
 @pytest.mark.asyncio
 async def test_get_pipeline_overview(client: AsyncClient, db_session: AsyncSession):
     entry = PipelineOverview(
@@ -42,7 +49,7 @@ async def test_get_pipeline_overview(client: AsyncClient, db_session: AsyncSessi
         avg_downloads_per_model=416.6,
         avg_likes_per_model=20.8,
         market_share_percentage=35.5,
-        rank_by_downloads=1
+        rank_by_downloads=1,
     )
     db_session.add(entry)
     await db_session.commit()
@@ -65,7 +72,7 @@ async def test_get_tag_popularity(client: AsyncClient, db_session: AsyncSession)
         total_tag_likes=45000,
         avg_downloads_per_model=1058.8,
         market_share_percentage=28.4,
-        rank_by_downloads=1
+        rank_by_downloads=1,
     )
     db_session.add(entry)
     await db_session.commit()
@@ -76,3 +83,95 @@ async def test_get_tag_popularity(client: AsyncClient, db_session: AsyncSession)
     assert len(data) == 1
     assert data[0]["tag"] == "pytorch"
     assert data[0]["rank_by_downloads"] == 1
+
+
+@pytest.mark.asyncio
+async def test_get_analytics_summary_empty(client: AsyncClient):
+    response = await client.get("/api/v1/analytics/summary")
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == {
+        "total_models": 0,
+        "total_downloads": 0.0,
+        "active_authors": 0,
+    }
+
+
+@pytest.mark.asyncio
+async def test_get_analytics_summary_current_only_and_distinct(
+    client: AsyncClient, db_session: AsyncSession
+):
+    now = datetime(2026, 3, 1, 12, 0, 0)
+    db_session.add_all(
+        [
+            ModelMetrics(
+                pk_model_version_id="sum_old",
+                model_id="org-a/m1",
+                fk_author_id="auth_a",
+                downloads=999999,
+                likes=10,
+                gated_status="false",
+                is_private=False,
+                created_at=now,
+                last_modified=now,
+                is_current=False,
+            ),
+            ModelMetrics(
+                pk_model_version_id="sum_curr_1",
+                model_id="org-a/m1",
+                fk_author_id="auth_a",
+                downloads=1000,
+                likes=50,
+                gated_status="false",
+                is_private=False,
+                created_at=now,
+                last_modified=now,
+                is_current=True,
+            ),
+            ModelMetrics(
+                pk_model_version_id="sum_curr_2",
+                model_id="org-a/m2",
+                fk_author_id="auth_a",
+                downloads=2500,
+                likes=80,
+                gated_status="false",
+                is_private=False,
+                created_at=now,
+                last_modified=now,
+                is_current=True,
+            ),
+            ModelMetrics(
+                pk_model_version_id="sum_curr_3",
+                model_id="org-b/m3",
+                fk_author_id="auth_b",
+                downloads=500,
+                likes=20,
+                gated_status="false",
+                is_private=False,
+                created_at=now,
+                last_modified=now,
+                is_current=True,
+            ),
+        ]
+    )
+    await db_session.commit()
+
+    response = await client.get("/api/v1/analytics/summary")
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == {
+        "total_models": 3,
+        "total_downloads": 4000.0,
+        "active_authors": 2,
+    }
+
+
+@pytest.mark.asyncio
+async def test_analytics_pagination_validation(client: AsyncClient):
+    for path in (
+        "/api/v1/analytics/pipelines",
+        "/api/v1/analytics/licenses",
+        "/api/v1/analytics/tags",
+    ):
+        res_limit = await client.get(f"{path}?limit=0")
+        assert res_limit.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+        res_offset = await client.get(f"{path}?offset=1000001")
+        assert res_offset.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT

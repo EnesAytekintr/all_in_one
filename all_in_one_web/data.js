@@ -3,7 +3,6 @@ window.STATIC_DATA = {
     total_models: 100000,
     total_downloads: 2680754379,
     active_authors: 17012,
-    total_likes: 2492936,
   },
 
   models: [

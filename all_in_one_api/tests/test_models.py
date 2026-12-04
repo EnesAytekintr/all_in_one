@@ -390,7 +390,6 @@ async def test_get_model_history_chronological_scd2_and_slash_id(
         dbt_valid_from=t1,
         dbt_valid_to=None,
     )
-    # Intentionally add out of chronological order
     db_session.add_all([v3_current, v1_oldest, v2_mid, other_model])
     await db_session.commit()
 
@@ -504,12 +503,10 @@ async def test_get_models_search_like_escape_and_large_offset_validation(
     ])
     await db_session.commit()
 
-    # %25 decodes to '%' and must NOT act as SQL wildcard matching all models
     res_pct = await client.get("/api/v1/models/?search=%25")
     assert res_pct.status_code == status.HTTP_200_OK
     assert [m["model_id"] for m in res_pct.json()] == ["org/100%-quantized"]
 
-    # Huge offset must return 422 instead of 500 OverflowError
     res_huge_offset = await client.get("/api/v1/models/?offset=99999999999999999999")
     assert res_huge_offset.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
@@ -524,4 +521,133 @@ async def test_empty_model_id_rejected_on_metadata_and_history(client: AsyncClie
 
     res_hist_empty = await client.get("/api/v1/models/history/")
     assert res_hist_empty.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+
+@pytest.mark.asyncio
+async def test_get_models_combined_filters_like_escaping_and_whitespace(
+    client: AsyncClient, db_session: AsyncSession
+):
+    now = datetime(2026, 4, 1, 10, 0, 0)
+    db_session.add_all(
+        [
+            ModelMetrics(
+                pk_model_version_id="flt_1",
+                model_id="org/under_score\\model",
+                fk_author_id="auth_f",
+                downloads=500,
+                likes=20,
+                pipeline_tag="text-generation",
+                library_name="transformers",
+                license="mit",
+                gated_status="auto",
+                is_private=False,
+                created_at=now,
+                last_modified=now,
+                is_current=True,
+            ),
+            ModelMetrics(
+                pk_model_version_id="flt_2",
+                model_id="org/underXscoreYmodel",
+                fk_author_id="auth_f",
+                downloads=800,
+                likes=30,
+                pipeline_tag="text-generation",
+                library_name="diffusers",
+                license="apache-2.0",
+                gated_status="false",
+                is_private=False,
+                created_at=now,
+                last_modified=now,
+                is_current=True,
+            ),
+            ModelMetrics(
+                pk_model_version_id="flt_inactive",
+                model_id="org/archived-only",
+                fk_author_id="auth_f",
+                downloads=100,
+                likes=5,
+                pipeline_tag="text-generation",
+                library_name="transformers",
+                license="mit",
+                gated_status="auto",
+                is_private=False,
+                created_at=now,
+                last_modified=now,
+                is_current=False,
+            ),
+        ]
+    )
+    await db_session.commit()
+
+    res_filters = await client.get(
+        "/api/v1/models/?library_name=transformers&license=mit&gated_status=auto"
+    )
+    assert res_filters.status_code == status.HTTP_200_OK
+    assert [m["model_id"] for m in res_filters.json()] == ["org/under_score\\model"]
+
+    res_underscore = await client.get("/api/v1/models/?search=under_score")
+    assert res_underscore.status_code == status.HTTP_200_OK
+    assert [m["model_id"] for m in res_underscore.json()] == ["org/under_score\\model"]
+
+    res_backslash = await client.get("/api/v1/models/?search=score%5Cmodel")
+    assert res_backslash.status_code == status.HTTP_200_OK
+    assert [m["model_id"] for m in res_backslash.json()] == ["org/under_score\\model"]
+
+    res_ws = await client.get("/api/v1/models/?search=%20%20")
+    assert res_ws.status_code == status.HTTP_200_OK
+    assert len(res_ws.json()) == 2
+
+    res_archived = await client.get("/api/v1/models/org/archived-only")
+    assert res_archived.status_code == status.HTTP_404_NOT_FOUND
+
+
+@pytest.mark.asyncio
+async def test_get_model_item_prefix_avoids_namespace_collision_and_null_history(
+    client: AsyncClient, db_session: AsyncSession
+):
+    t1 = datetime(2026, 1, 1, 0, 0, 0)
+    t2 = datetime(2026, 2, 1, 0, 0, 0)
+    db_session.add_all(
+        [
+            ModelMetrics(
+                pk_model_version_id="col_v1",
+                model_id="history/sample-model",
+                fk_author_id="auth_h",
+                downloads=100,
+                likes=5,
+                gated_status="false",
+                is_private=False,
+                created_at=t1,
+                last_modified=t1,
+                is_current=False,
+                dbt_valid_from=None,
+                dbt_valid_to=t2,
+            ),
+            ModelMetrics(
+                pk_model_version_id="col_v2",
+                model_id="history/sample-model",
+                fk_author_id="auth_h",
+                downloads=250,
+                likes=12,
+                gated_status="false",
+                is_private=False,
+                created_at=t1,
+                last_modified=t2,
+                is_current=True,
+                dbt_valid_from=t2,
+                dbt_valid_to=None,
+            ),
+        ]
+    )
+    await db_session.commit()
+
+    res_item = await client.get("/api/v1/models/item/history/sample-model")
+    assert res_item.status_code == status.HTTP_200_OK
+    assert res_item.json()["model_id"] == "history/sample-model"
+    assert res_item.json()["downloads"] == 250
+
+    res_hist = await client.get("/api/v1/models/history/history/sample-model")
+    assert res_hist.status_code == status.HTTP_200_OK
+    assert [m["pk_model_version_id"] for m in res_hist.json()] == ["col_v1", "col_v2"]
 

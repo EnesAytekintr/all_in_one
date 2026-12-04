@@ -25,8 +25,8 @@ with open(fct_path, "r", encoding="utf-8") as f, \
     marts_by_name = {model["name"]: model for model in mart_data}
     intermediates_by_name = {model["name"]: model for model in int_data}
 
-    fct_model_version = facts_by_name.get("fct_model_metrics", {}).get("latest_version")
-    dim_model_version = dimensions_by_name.get("dim_author", {}).get("latest_version")
+    fct_model_version = facts_by_name.get("fct_model_metrics", {}).get("latest_version", "1")
+    dim_model_version = dimensions_by_name.get("dim_author", {}).get("latest_version", "1")
 
     tag_popularity_version = marts_by_name.get("mart_tag_popularity", {}).get("latest_version", "1")
     license_distribution_version = marts_by_name.get("mart_license_distribution", {}).get("latest_version", "1")

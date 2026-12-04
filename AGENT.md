@@ -39,17 +39,16 @@ All AI agents working on this monorepo must strictly follow the rules below.
 ## 2. Pre-Deploy Checklist Discipline (`DEPLOY.md`)
 - Any setting relaxed or introduced for local development (wildcard CORS, `localhost` URLs, debug flags, exposed ports, iframe headers, rate-limit assumptions, missing DB indexes, etc.) must be logged immediately in **`.agent/workers/DEPLOY.md`**.
 
-## 3. Modern Web Stack & Maintainable Architecture
-- Keep `all_in_one_web/` built on modern, maintainable, industry-standard tooling (React 18, TypeScript strict, Vite 6, Tailwind CSS v4, React Router, TanStack Query v5, Recharts).
-- Setup and startup must remain simple and reproducible via Docker (`docker compose up -d --build`).
-- Keep clear modular separation across API client, types, hooks, contexts, UI primitives, and pages.
+## 3. Web Frontend & Maintainable Architecture
+- In the public repository, `all_in_one_web/` holds a lightweight, zero-dependency static HTML/CSS/JS dashboard prototype (`index.html`, `styles.css`, `data.js`, `app.js`) that requires no Node.js or build pipeline.
+- When building or maintaining a separate full-stack frontend (such as the gitignored local `all_in_one_web_private/` React 18 + TypeScript + Vite 6 + Tailwind CSS v4 + TanStack Query + Recharts app), keep strict modular separation across API client, types, hooks, contexts, UI primitives, and pages.
 
 ## 4. Incremental Delivery & Mandatory Verification
 - Deliver in small, verifiable steps rather than massive unverified batches.
 - Always run the appropriate verification after edits:
   - API changes: `.venv/bin/pytest all_in_one_api/tests -v`
   - dbt changes: `dbt parse` (and `dbt build` when database is reachable)
-  - Web changes: Docker build (`tsc --noEmit && vite build`) and live route verification.
+  - Web changes: verify zero-dependency `all_in_one_web/` static preview (no console errors, `file://` safe storage, responsive layout), or Docker build (`tsc --noEmit && vite build`) for a custom React/TypeScript frontend.
 
 ## 5. Monorepo Architectural Realities
 - **Data Scale:** The PostgreSQL warehouse holds ~3.28M Hugging Face models and ~661K authors; always paginate (`limit`/`offset`) and cache rather than fetching unbounded datasets.

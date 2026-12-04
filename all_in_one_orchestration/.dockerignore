@@ -1,0 +1,11 @@
+.env
+*.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+*.csv
+*.jsonl
+*.parquet
+dagster_home/
+all_in_one_data_extracting/

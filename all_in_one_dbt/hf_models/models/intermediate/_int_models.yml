@@ -37,6 +37,7 @@ models:
         description: "Surrogate key generated from the model identifier and language."
         tests:
           - not_null
+          - unique
 
       - name: model_id
         description: "Identifier of the Hugging Face model associated with the language."
@@ -61,6 +62,7 @@ models:
         description: "Surrogate key generated from the model identifier and tag."
         tests:
           - not_null
+          - unique
 
       - name: model_id
         description: "Identifier of the Hugging Face model associated with the tag."

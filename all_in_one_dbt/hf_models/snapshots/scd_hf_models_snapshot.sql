@@ -14,8 +14,8 @@ SELECT
     "language",
     datasets,
     tags,
-    created_at::TIMESTAMP AS created_at,
-    last_modified::TIMESTAMP AS last_modified
+    NULLIF(NULLIF(TRIM(created_at), ''), 'None')::TIMESTAMP AS created_at,
+    NULLIF(NULLIF(TRIM(last_modified), ''), 'None')::TIMESTAMP AS last_modified
 FROM {{ source('hf_models', 'hf_models_raw') }}
 
 {% endsnapshot %}

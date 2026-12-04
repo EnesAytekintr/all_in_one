@@ -10,7 +10,7 @@
 
 ## Tables & Schemas
 ```text
-fct_model_metrics -> dev.fct_model_metrics_v1  (ORM:ModelMetrics, v1, yaml:models/marts/fact/_fct_models.yml, idx:[btree(pk_model_version_id), btree(is_current, downloads)])
+fct_model_metrics -> dev.fct_model_metrics_v1  (ORM:ModelMetrics, v1, yaml:models/marts/fact/_fct_models.yml, idx:[btree(pk_model_version_id), btree(is_current, downloads), btree(is_current, likes), btree(is_current, last_modified), btree(is_current, model_id), btree(model_id, dbt_valid_from, last_modified), btree(fk_author_id, is_current, downloads)])
   api_access: WHERE is_current=TRUE + model_id ILIKE '%...%' / pipeline_tag / library_name / license / gated_status + ORDER BY downloads|likes|last_modified DESC; history: WHERE model_id=? ORDER BY dbt_valid_from DESC, last_modified DESC LIMIT N; summary: COUNT(DISTINCT model_id), SUM(downloads), COUNT(DISTINCT fk_author_id) WHERE is_current=TRUE
   cols: { pk_model_version_id:str![PK], model_id:str!, fk_author_id:str!, downloads:bigint!, likes:bigint!, pipeline_tag:str?, library_name:str?, license:str?, base_model:str?, gated_status:str!, is_private:bool!, created_at:datetime!, last_modified:datetime!, is_current:bool!, dbt_updated_at:datetime?, dbt_valid_from:datetime?, dbt_valid_to:datetime? }
 

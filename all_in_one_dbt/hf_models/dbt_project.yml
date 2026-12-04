@@ -1,16 +1,8 @@
-
-# Name your project! Project names should contain only lowercase characters
-# and underscores. A good package name should reflect your organization's
-# name or the intended use of these models
 name: 'hf_models'
 version: '1.0.0'
 
-# This setting configures which "profile" dbt uses for this project.
 profile: 'hf_models'
 
-# These configurations specify where dbt should look for different types of files.
-# The `model-paths` config, for example, states that models in this project can be
-# found in the "models/" directory. You probably won't need to change these!
 model-paths: ["models"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
@@ -18,35 +10,48 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 
-clean-targets:         # directories to be removed by `dbt clean`
+clean-targets:
   - "target"
   - "dbt_packages"
 
-
-# Configuring models
-# Full documentation: https://docs.getdbt.com/docs/configuring-models
-
-# In this example config, we tell dbt to build all models in the example/
-# directory as views. These settings can be overridden in the individual model
-# files using the `{{ config(...) }}` macro.
 models:
   hf_models:
     +materialized: view
 
     staging:
       +tags: ["stg"]
-    
+
     intermediate:
       +materialized: table
       +tags: ["int"]
-    
+
+      int_model_tags:
+        +indexes:
+          - columns: ['model_id', 'tag']
+            type: btree
+
+      int_model_language:
+        +indexes:
+          - columns: ['model_id', 'language']
+            type: btree
+
+      int_model_dataset:
+        +indexes:
+          - columns: ['model_id', 'dataset']
+            type: btree
+
     marts:
       +materialized: table
       +tags: ["mrts"]
 
       dimension:
         +tags: ["dim"]
-      
+
+        dim_author:
+          +indexes:
+            - columns: ['author']
+              type: btree
+
       fact:
         +tags: ["fct"]
         +materialized: incremental
@@ -57,15 +62,44 @@ models:
             type: btree
           - columns: ['is_current', 'downloads']
             type: btree
-      
+          - columns: ['is_current', 'likes']
+            type: btree
+          - columns: ['is_current', 'last_modified']
+            type: btree
+          - columns: ['is_current', 'model_id']
+            type: btree
+          - columns: ['model_id', 'dbt_valid_from', 'last_modified']
+            type: btree
+          - columns: ['fk_author_id', 'is_current', 'downloads']
+            type: btree
+
       mart:
         +tags: ["mrt"]
+
+        mart_author_leaderboard:
+          +indexes:
+            - columns: ['rank_by_downloads']
+              type: btree
+            - columns: ['rank_by_likes']
+              type: btree
+            - columns: ['total_models', 'rank_by_downloads']
+              type: btree
+            - columns: ['author']
+              type: btree
 
 snapshots:
   hf_models:
     +target_schema: snapshots
     +tags: ["snp"]
-    +strategy: timestamp
-    +invalidates_hard_deletes: true
+    +strategy: check
+    +check_cols:
+      - downloads
+      - likes
+      - pipeline_tag
+      - library_name
+      - license
+      - gated
+      - private
+      - base_model
+    +invalidate_hard_deletes: false
     +unique_key: id
-    +updated_at: last_modified

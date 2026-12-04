@@ -66,7 +66,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [None, "auto", "False", "manual"]
+                values: ["false", "auto", "manual"]
 
       - name: is_private
         description: "Whether the model is private."

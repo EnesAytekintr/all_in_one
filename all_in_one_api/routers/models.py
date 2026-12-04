@@ -215,28 +215,42 @@ async def get_model_metadata(
     )
 
 
-@models_router.get(
-        "/{model_id:path}", 
-        response_model=ModelMetricsResponse, 
-        status_code=status.HTTP_200_OK)
-@limiter.limit("30/minute")
-async def get_model_by_id(
-    request:Request,
-    db:db_dependency, 
-    model_id: str):
-    
-    query = (select(ModelMetrics)
-            .where(ModelMetrics.is_current == True,
-            ModelMetrics.model_id == model_id)
-            )
-            
-    
+async def _fetch_current_model_by_id(db: db_dependency, model_id: str):
+    query = select(ModelMetrics).where(
+        ModelMetrics.is_current == True,
+        ModelMetrics.model_id == model_id,
+    )
     result = await db.execute(query)
-
-    model= result.scalars().first()
-
+    model = result.scalars().first()
     if not model:
         raise HTTPException(status_code=404, detail="No model found with this id.")
-
     return model
+
+
+@models_router.get(
+    "/item/{model_id:path}",
+    response_model=ModelMetricsResponse,
+    status_code=status.HTTP_200_OK,
+)
+@limiter.limit("30/minute")
+async def get_model_by_item_id(
+    request: Request,
+    db: db_dependency,
+    model_id: str,
+):
+    return await _fetch_current_model_by_id(db, model_id)
+
+
+@models_router.get(
+    "/{model_id:path}",
+    response_model=ModelMetricsResponse,
+    status_code=status.HTTP_200_OK,
+)
+@limiter.limit("30/minute")
+async def get_model_by_id(
+    request: Request,
+    db: db_dependency,
+    model_id: str,
+):
+    return await _fetch_current_model_by_id(db, model_id)
 

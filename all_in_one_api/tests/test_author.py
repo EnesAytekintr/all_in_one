@@ -215,18 +215,15 @@ async def test_get_author_leaderboard_combined_search_sort_pagination_and_valida
     res_empty_search = await client.get("/api/v1/authors/leaderboard?search=")
     assert res_empty_search.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
-    # Huge offset must return 422 instead of 500 OverflowError
     res_huge_offset = await client.get(
         "/api/v1/authors/leaderboard?offset=99999999999999999999"
     )
     assert res_huge_offset.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
-    # %25 decodes to '%' and must NOT match all authors
     res_pct_search = await client.get("/api/v1/authors/leaderboard?search=%25")
     assert res_pct_search.status_code == status.HTTP_200_OK
     assert res_pct_search.json() == []
 
-    # Whitespace-only search is safely ignored (no error, returns unfiltered leaderboard)
     res_ws_search = await client.get("/api/v1/authors/leaderboard?search=%20%20")
     assert res_ws_search.status_code == status.HTTP_200_OK
     assert len(res_ws_search.json()) == 4

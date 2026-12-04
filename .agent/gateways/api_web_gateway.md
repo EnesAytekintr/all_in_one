@@ -17,14 +17,15 @@ GET /api/v1/models/top/downloads(limit?:int[1..10000]=100, offset?:int[0..100000
 GET /api/v1/models/top/likes(limit?:int[1..10000]=100, offset?:int[0..1000000]=0) -> ModelMetricsResponse[]  [422,429]
 GET /api/v1/models/history/{model_id:path}(limit?:int[1..500]=100) -> ModelMetricsResponse[]  [404,422,429]
 GET /api/v1/models/metadata/{model_id:path} -> ModelMetadataResponse  [422,429]
-GET /api/v1/models/{model_id:path} -> ModelMetricsResponse  [404,422,429]
+GET /api/v1/models/item/{model_id:path} -> ModelMetricsResponse  [422,429]
+GET /api/v1/models/{model_id:path} -> ModelMetricsResponse  [422,429]
 GET /api/v1/authors/leaderboard(search?:str[1..200], sort_by?:"downloads"|"likes"|"models"='downloads', limit?:int[1..10000]=100, offset?:int[0..1000000]=0) -> AuthorLeaderboardResponse[]  [422,429]
 GET /api/v1/authors/{author}/models(limit?:int[1..1000]=100, offset?:int[0..1000000]=0) -> AuthorModelResponse[]  [422,429]
 GET /api/v1/analytics/pipelines(limit?:int[1..10000]=100, offset?:int[0..1000000]=0) -> PipelineOverviewResponse[]  [422,429]
 GET /api/v1/analytics/licenses(limit?:int[1..10000]=100, offset?:int[0..1000000]=0) -> LicenseDistributionResponse[]  [422,429]
 GET /api/v1/analytics/tags(limit?:int[1..10000]=100, offset?:int[0..1000000]=0) -> TagPopularityResponse[]  [422,429]
 GET /api/v1/analytics/summary -> AnalyticsSummaryResponse  [429]
-GET /api/v1/health/ -> JSON  [429]
+GET /api/v1/health/ -> HealthResponse  [429]
 ```
 
 ## Schemas
@@ -33,6 +34,7 @@ ModelMetricsResponse { pk_model_version_id:str, model_id:str, fk_author_id:str, 
 AnalyticsSummaryResponse { total_models:int, total_downloads:float, active_authors:int }
 AuthorLeaderboardResponse { pk_author_leaderboard_id:str, author:str, total_models:int, total_downloads:float, total_likes:float, avg_downloads_per_model:float, avg_likes_per_model:float, first_model_created_at:datetime, last_model_created_at:datetime, rank_by_downloads:int, rank_by_likes:int }
 AuthorModelResponse = ModelMetricsResponse
+HealthResponse { status:str }
 LicenseDistributionResponse { pk_license_distribution_id:str, license:str, total_models:int, total_downloads:float, total_likes:float, avg_downloads_per_model:float, gated_models_count:int, gated_percentage:float, market_share_percentage:float, rank_by_downloads:int }
 ModelMetadataResponse { model_id:str, tags:str[], languages:str[], datasets:str[] }
 PipelineOverviewResponse { pk_pipeline_overview_id:str, pipeline_tag:str, dominant_library:str?, total_models:int, total_downloads:float, total_likes:float, avg_downloads_per_model:float, avg_likes_per_model:float, market_share_percentage:float, rank_by_downloads:int }

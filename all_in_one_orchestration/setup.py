@@ -13,8 +13,8 @@ setup(
         "dagster",
         "dagster-cloud",
         "dagster-dbt",
-        "dbt-core<1.12",
-        "dbt-postgres<1.12",
+        "dbt-core>=1.12,<2.0",
+        "dbt-postgres>=1.12,<2.0",
     ],
     extras_require={
         "dev": [

@@ -6,23 +6,17 @@
 ---
 
 ## 1. Scope & Boundaries
-- **Owned Directory:** Exclusively `all_in_one_web/` (`src/`, `index.html`, `package.json`, `vite.config.ts`, `nginx.conf`, `Dockerfile`).
+- **Owned Directory:** Exclusively `all_in_one_web/` (zero-dependency static prototype: `index.html`, `styles.css`, `data.js`, `app.js`), or a user-specified separate frontend folder (such as local gitignored `all_in_one_web_private/`).
 - **Gateway Responsibilities (`.agent/gateways/`):**
-  - **Read First:** Read **`.agent/gateways/api_web_gateway.md`** before coding. Every type in `src/types/api.ts`, request in `src/services/hfApi.ts`, query bound (`limit`/`offset`/`maxLength`), and error handler must match the live API contract.
+  - **Read First:** Read **`.agent/gateways/api_web_gateway.md`** before coding. Every sample schema in `data.js` (or TypeScript type/service in a full-stack frontend), query bound (`limit`/`offset`/`maxLength`), and error handler must match the live API contract.
   - **Unidirectional Consumer:** `web_worker` never edits gateway files or backend code; it strictly consumes `api_web_gateway.md`.
 - **Do Not Touch:** `all_in_one_api/`, `all_in_one_dbt/`, `all_in_one_orchestration/`, and `docker-compose.yml` unless explicitly instructed.
 
 ---
 
 ## 2. Stack & Architectural Standards
-- **Stack:** React 18 + TypeScript (`strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`) + Vite 6 + Tailwind CSS v4 + React Router + TanStack Query v5 + Recharts + Lucide Icons.
-- **Modular Separation:**
-  - `src/types/` -> Strict TypeScript types matching FastAPI schemas (zero `any`).
-  - `src/lib/` -> Pure utilities (`apiClient.ts`, `formatters.ts`, `exportCsv.ts`).
-  - `src/services/` -> Endpoint calls (`hfApi.ts`).
-  - `src/hooks/` -> TanStack Query hooks and `hfQueryKeys` factory.
-  - `src/context/` -> Shared client state (`CompareContext`, `ToastContext`).
-  - `src/components/` & `src/pages/` -> Focused, maintainable UI modules.
+- **Public Static Prototype (`all_in_one_web/`):** Zero-dependency semantic HTML, CSS custom properties (16-bit Pixel Art / Neo-Brutalist theme), and Vanilla JS with `escapeHtml()`, per-segment `encodeModelIdPath()`, and `try/catch`-guarded `localStorage` (`file://` safe).
+- **Full-Stack Frontend (if building/maintaining a custom React/TS app such as `all_in_one_web_private/`):** React 18 + TypeScript (`strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`) + Vite 6 + Tailwind CSS v4 + React Router + TanStack Query v5 + Recharts + Lucide Icons with modular separation across `src/types/`, `src/lib/`, `src/services/`, `src/hooks/`, `src/context/`, `src/components/`, and `src/pages/`.
 - **Monorepo & API Rules:**
   - `model_id` contains `/` (`org/model`): always use per-segment `encodeModelIdPath()`, never `encodeURIComponent(modelId)` or raw `encodeURI`.
   - Respect SlowAPI `30/minute`: keep TanStack Query caching (`staleTime: 60_000`), debounce search inputs (`>= 300ms`), gate dependent drawer queries (`modelQuery.isSuccess`), and handle `429` cleanly.
@@ -41,11 +35,8 @@
 ---
 
 ## 4. Mandatory Verification
-If Node.js is not installed on the host, build verification runs via multi-stage Docker (`tsc --noEmit && vite build`):
-```bash
-docker compose up -d --build --no-deps web
-```
-Then confirm affected routes return `HTTP 200` on `http://localhost:8080`.
+- For the static prototype (`all_in_one_web/`): verify zero JS/CSS syntax issues, `file://`-safe `localStorage`, and responsive rendering via `python3 -m http.server 8080 --directory all_in_one_web`.
+- For a custom Dockerized React/TypeScript frontend: verify multi-stage Docker build (`tsc --noEmit && vite build`) and confirm affected routes return `HTTP 200`.
 
 ---
 

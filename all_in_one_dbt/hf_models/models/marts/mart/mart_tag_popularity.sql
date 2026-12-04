@@ -3,8 +3,8 @@ WITH fct_models AS (
         model_id,
         downloads,
         likes
-    FROM {{ ref('fct_model_metrics', v=1) }}
-    WHERE pipeline_tag IS NOT NULL AND is_current = TRUE
+    FROM {{ ref('fct_model_metrics', version=1) }}
+    WHERE is_current = TRUE
 ),
 
 int_model_tags AS (

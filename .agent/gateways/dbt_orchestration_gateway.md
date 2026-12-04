@@ -18,7 +18,7 @@ dag: hf_models_extracting -> hf_models_ingestion -> scd_hf_models_snapshot -> st
 
 ## Layers (`dbt_project.yml`)
 ```text
-snapshots        schema=snapshots  mat=snapshot(strategy=timestamp, unique_key=id, updated_at=last_modified)  tags=['snp']
+snapshots        schema=snapshots  mat=snapshot(strategy=check, unique_key=id, updated_at=-)  tags=['snp']
 staging          schema=dev        mat=view  tags=['stg']
 intermediate     schema=dev        mat=table  tags=['int']
 marts/dimension  schema=dev        mat=table  tags=['dim']

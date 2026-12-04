@@ -111,7 +111,7 @@ docker compose exec orchestrator python /app/all_in_one_data_extracting/model_ex
                    │ all_in_one_data_extracting/model_extracting.py
                    ▼
        ┌────────────────────────┐
-       │    model_data/         │  (Chunked row-by-row streaming, flat RAM footprint < 100MB)
+       │    model_data/         │  (Chunked row-by-row CSV streaming)
        │       model.csv        │
        └───────────┬────────────┘
                    │

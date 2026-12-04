@@ -28,19 +28,55 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
+function encodeModelIdPath(modelId) {
+  return String(modelId ?? "")
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+}
+
+function readStorage(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+  }
+}
+
+function pixelCrownSvg(fill) {
+  return `
+    <svg class="pixel-icon" width="16" height="14" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="1" y="2" width="2" height="5" fill="${fill}"></rect>
+      <rect x="5" y="1" width="2" height="6" fill="${fill}"></rect>
+      <rect x="9" y="2" width="2" height="5" fill="${fill}"></rect>
+      <rect x="1" y="5" width="10" height="3" fill="${fill}"></rect>
+      <rect x="1" y="8" width="10" height="1" fill="#1E1B2E"></rect>
+    </svg>`;
+}
+
 function renderKpis() {
   const { summary } = data;
+  const avgDownloads = summary.total_models
+    ? Math.round(summary.total_downloads / summary.total_models)
+    : 0;
   const kpis = [
     { label: "Tracked Models", value: formatFull(summary.total_models), meta: "GET /api/v1/analytics/summary" },
     { label: "Total Downloads", value: formatCompact(summary.total_downloads), meta: `${formatFull(summary.total_downloads)}` },
     { label: "Active Authors / Orgs", value: formatFull(summary.active_authors), meta: "dim_author_v1" },
-    { label: "Total Likes", value: formatCompact(summary.total_likes), meta: "fct_model_metrics_v1" },
+    { label: "Avg Downloads / Model", value: formatCompact(avgDownloads), meta: `${formatFull(avgDownloads)} / model` },
   ];
 
   document.getElementById("kpi-grid").innerHTML = kpis
     .map(
-      (kpi) => `
-      <article class="kpi-card">
+      (kpi, idx) => `
+      <article class="kpi-card kpi-accent-${idx}">
         <div class="kpi-label">${kpi.label}</div>
         <div class="kpi-value">${kpi.value}</div>
         <div class="kpi-meta">${kpi.meta}</div>
@@ -174,15 +210,21 @@ function renderAuthors() {
     likes: "total_likes",
     models: "total_models",
   };
+  const crownFills = ["#FACC15", "#38BDF8", "#FB923C"];
   const sortKey = keyMap[state.authorSort];
   const sorted = [...data.authors].sort((a, b) => b[sortKey] - a[sortKey]);
 
   document.getElementById("authors-grid").innerHTML = sorted
-    .map(
-      (a, idx) => `
-      <article class="author-card">
+    .map((a, idx) => {
+      const podiumClass = idx < 3 ? ` podium-${idx + 1}` : "";
+      const crown = idx < 3 ? pixelCrownSvg(crownFills[idx]) : "";
+      return `
+      <article class="author-card${podiumClass}">
         <div class="author-head">
-          <span class="author-name" title="${escapeHtml(a.author)}">${escapeHtml(a.author)}</span>
+          <span class="author-name-wrap">
+            ${crown}
+            <span class="author-name" title="${escapeHtml(a.author)}">${escapeHtml(a.author)}</span>
+          </span>
           <span class="rank-chip">#${idx + 1}</span>
         </div>
         <div class="author-metrics">
@@ -199,8 +241,8 @@ function renderAuthors() {
             <div class="author-metric-val">${formatFull(a.total_models)}</div>
           </div>
         </div>
-      </article>`
-    )
+      </article>`;
+    })
     .join("");
 }
 
@@ -249,7 +291,7 @@ function openDrawer(modelId) {
       <div class="meta-row"><dt>Last Modified</dt><dd>${escapeHtml(model.last_modified)}</dd></div>
     </dl>
 
-    <a class="hf-link-btn" href="https://huggingface.co/${encodeURI(model.model_id)}" target="_blank" rel="noopener noreferrer">
+    <a class="hf-link-btn" href="https://huggingface.co/${encodeModelIdPath(model.model_id)}" target="_blank" rel="noopener noreferrer">
       Open on Hugging Face ↗
     </a>
   `;
@@ -266,14 +308,14 @@ function closeDrawer() {
 }
 
 function initTheme() {
-  const saved = localStorage.getItem("hf_pulse_theme");
-  const theme = saved || "dark";
+  const saved = readStorage("hf_pulse_theme");
+  const theme = saved || "light";
   applyTheme(theme);
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     applyTheme(next);
-    localStorage.setItem("hf_pulse_theme", next);
+    writeStorage("hf_pulse_theme", next);
   });
 }
 
